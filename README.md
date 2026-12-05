@@ -60,6 +60,21 @@ The comparison followed a practical **Define, Measure, Analyse, Improve, Control
 
 The pilot runs and an additional photo-evidence build were excluded from these samples. The sample averages were 99.8716 seconds for the baseline and 68.3794 seconds for the optimised version.
 
+### Reproduce the statistical analysis
+
+The [verification script](analysis/verify_results.py) calculates the descriptive statistics, Shapiro-Wilk checks, Welch's independent-samples t-test, 95% confidence interval and exact two-sided Mann-Whitney U test directly from the [recorded measurements](evidence/build-times.csv). It was added **after** the November 2026 experiment to make the published analysis independently checkable; it did not collect the original measurements.
+
+With Python 3.12-3.15 installed, run the following from the repository root (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r analysis/requirements.txt
+.\.venv\Scripts\python.exe analysis/verify_results.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Run numbers identify positions *within* each sequential batch, not matched observations. The tests compare independent samples; they do not establish that the Dockerfile change alone caused the measured build-time difference.
+
 ## Tools and technologies
 
 **Java 25, Spring Boot, Maven Wrapper, Docker, Docker Desktop, Docker BuildKit, WSL2/Ubuntu, Bash, PowerShell, Windows 11, Excel, diagrams.net (draw.io), Python and SciPy.**
