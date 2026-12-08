@@ -1,8 +1,6 @@
 # Pettopia Docker Optimisation
 
-**Reducing Docker image size and measuring build performance for a Java Spring Boot backend.**
-
-This project investigates how Docker packaging affects the size and build time of the backend for [Pettopia Online Pet Store](https://github.com/dtabs17/Pettopia-Online-Pet-Store). It is a separate engineering project using Pettopia as the test application, not a copy of the main application repository.
+I compared two Dockerfiles for the Spring Boot backend of [Pettopia Online Pet Store](https://github.com/dtabs17/Pettopia-Online-Pet-Store) to see how much smaller the final image could be and how the change affected build time.
 
 The experiment compared a single-stage Docker image against a multi-stage build that uses a Java Development Kit (JDK) to compile the application and a Java Runtime Environment (JRE) to run the packaged JAR.
 
@@ -14,7 +12,7 @@ The experiment compared a single-stage Docker image against a multi-stage build 
 | Docker-reported content size | 309 MB | 163 MB | **47.2% smaller** |
 | Mean no-cache build time (5 runs each) | 99.872 s | 68.379 s | **31.5% lower** |
 
-The primary goal was to reduce final image size. The build-time difference is a secondary **observed result**, not a guarantee of faster builds on every machine. Both groups were tested sequentially on the same laptop, with five completed no-cache builds per configuration. Other factors such as Maven downloads, network conditions and system load were not independently controlled.
+Image size was the primary measure. I ran five no-cache builds per configuration in two consecutive batches on the same laptop. The multi-stage builds were faster in those runs, but the experiment did not isolate the effect of the Dockerfile from factors such as Maven downloads, network conditions and system load.
 
 ## The problem
 
@@ -46,7 +44,7 @@ The comparison followed a practical **Define, Measure, Analyse, Improve, Control
 - **Measure:** Recorded image-size readings, inspected Docker layers and directories, and collected five no-cache elapsed times for each Dockerfile.
 - **Analyse:** Compared descriptive statistics, visualised possible causes and assessed the difference between the two sets of build times. Used a fishbone diagram, cause-and-effect matrix, Pareto chart, FMEA and statistical checks.
 - **Improve:** Selected and implemented a two-stage JDK/JRE Dockerfile without changing application features.
-- **Control:** Proposed checks for later image-size regressions and build-time changes. The control plan was not operated longitudinally.
+- **Control:** Proposed checks for later image-size regressions and build-time changes. I did not track those checks over time.
 
 ### Recorded build times
 
@@ -58,11 +56,11 @@ The comparison followed a practical **Define, Measure, Analyse, Improve, Control
 | 4 | 96.614 | 61.424 |
 | 5 | 97.835 | 59.246 |
 
-The pilot runs and an additional photo-evidence build were excluded from these samples. The sample averages were 99.8716 seconds for the baseline and 68.3794 seconds for the optimised version.
+The [measurement notes](evidence/README.md) explain why two pilot runs and one additional build were excluded.
 
 ### Reproduce the statistical analysis
 
-The [verification script](analysis/verify_results.py) calculates the descriptive statistics, Shapiro-Wilk checks, Welch's independent-samples t-test, 95% confidence interval and exact two-sided Mann-Whitney U test directly from the [recorded measurements](evidence/build-times.csv). It was added **after** the November 2026 experiment to make the published analysis independently checkable; it did not collect the original measurements.
+The [verification script](analysis/verify_results.py) calculates the descriptive statistics, Shapiro-Wilk checks, Welch's independent-samples t-test, 95% confidence interval and exact two-sided Mann-Whitney U test directly from the [recorded measurements](evidence/build-times.csv). I added the script after the experiment so readers could check the published results directly from the CSV.
 
 With Python 3.12-3.15 installed, run the following from the repository root (PowerShell):
 
@@ -73,26 +71,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Run numbers identify positions *within* each sequential batch, not matched observations. The tests compare independent samples; they do not establish that the Dockerfile change alone caused the measured build-time difference.
+Each run number identifies a position within its own batch, so the script treats the two batches as independent samples. GitHub Actions runs the analysis and four unit tests on pull requests targeting `main` and on pushes to `main`.
 
 ## Tools and technologies
 
 **Java 25, Spring Boot, Maven Wrapper, Docker, Docker Desktop, Docker BuildKit, WSL2/Ubuntu, Bash, PowerShell, Windows 11, Excel, diagrams.net (draw.io), Python and SciPy.**
 
-Docker and shell tools were used for building, timing and image inspection. Excel, diagrams.net, Python and SciPy supported the investigation and analysis. They were not embedded into Pettopia's application code as part of this project.
+Docker and shell tools were used for building, timing and image inspection. Excel, diagrams.net, Python and SciPy supported the investigation and analysis.
 
 ## Scope and limitations
 
-This project evaluates **Docker image construction and packaging**, not a production deployment of the pet store. The Java runtime and JAR were verified in the optimised image. A separate database-backed startup attempt could not complete because the test environment's MySQL connection was refused. Full application deployment was outside the optimisation scope, and no claim of an end-to-end working containerised stack is made here.
+The measurements came from a November 2026 working copy of the Pettopia backend. Repeating the original builds requires that historical source. This repository provides the Dockerfiles and recorded measurements, and the original source and build logs are unavailable here.
 
-The measurements were collected in **November 2026** using a particular working copy of Pettopia's backend. The [main Pettopia repository](https://github.com/dtabs17/Pettopia-Online-Pet-Store) continues to evolve, so these measurements should not be treated as benchmarks of its latest version.
-
-The experiment used five sequential builds per configuration, not a randomised test, and did not measure long-term build consistency or CI/CD performance. Maven tests were skipped during packaging in both configurations.
-
-## Related project
-
-**[Pettopia Online Pet Store](https://github.com/dtabs17/Pettopia-Online-Pet-Store)** is the application whose backend was used for this experiment. Its ongoing feature development and codebase are maintained separately from this Docker optimisation project.
-
+I verified that Java ran and the application JAR was present in the optimised image. A separate application startup attempt stopped when the MySQL connection was refused. Maven tests were skipped during packaging in both configurations. The experiment did not measure long-term build consistency or CI/CD performance.
 
 ## Documentation and evidence
 
@@ -108,4 +99,6 @@ The recorded measurements and methodology are also available:
 - [Raw benchmark data](evidence/build-times.csv)
 - [Benchmark methodology](evidence/README.md)
 
-The report documents the November 2026 experiment. The repository does not include the historical Pettopia application source or original build logs.
+## Author
+
+[David Adebanwo](https://github.com/dtabs17)
